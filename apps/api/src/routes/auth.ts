@@ -1,7 +1,7 @@
 import { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import { z } from 'zod';
 import { eq, and, isNull } from 'drizzle-orm';
-import * as argon2 from 'argon2';
+import bcrypt from 'bcryptjs';
 import { randomUUID } from 'crypto';
 import { db } from '../db';
 import { users, organisations, sessions } from '../db/schema';
@@ -59,7 +59,7 @@ export default async function authRoutes(fastify: FastifyInstance) {
         }
 
         // Hash password
-        const passwordHash = await argon2.hash(password);
+        const passwordHash = await bcrypt.hash(password, 12);
 
         // Create organisation
         const slug = generateSlug(organisationName);
@@ -183,7 +183,7 @@ export default async function authRoutes(fastify: FastifyInstance) {
         }
 
         // Verify password
-        const valid = await argon2.verify(user.passwordHash, password);
+        const valid = await bcrypt.compare(password, user.passwordHash);
         if (!valid) {
           return reply.code(401).send({ error: 'Invalid email or password' });
         }
