@@ -12,78 +12,16 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { SafeguardCard } from './SafeguardCard'
-import { cn, getMaturityLabel } from '@/lib/utils'
-import { useAssessment } from '@/hooks/useAssessment'
+import { cn } from '@/lib/utils'
+import { CIS_CONTROLS_DATA } from '@/lib/cis-controls-data'
 import type {
-  CISControl,
-  CISSafeguard,
   SafeguardAssessment,
   SafeguardStatus,
-  ImplementationGroup,
 } from '@/types'
 
 interface AssessmentWorkspaceProps {
   assessmentId: string
 }
-
-// Demo CIS Controls structure for the left panel
-const CIS_CONTROLS: { id: number; title: string; safeguards: { id: string; title: string; ig: ImplementationGroup }[] }[] = [
-  {
-    id: 1, title: 'Inventory and Control of Enterprise Assets',
-    safeguards: [
-      { id: '1.1', title: 'Establish and Maintain Detailed Enterprise Asset Inventory', ig: 'IG1' },
-      { id: '1.2', title: 'Address Unauthorized Assets', ig: 'IG1' },
-      { id: '1.3', title: 'Utilize an Active Discovery Tool', ig: 'IG2' },
-      { id: '1.4', title: 'Use Dynamic Host Configuration Protocol (DHCP) Logging', ig: 'IG2' },
-    ],
-  },
-  {
-    id: 2, title: 'Inventory and Control of Software Assets',
-    safeguards: [
-      { id: '2.1', title: 'Establish and Maintain a Software Inventory', ig: 'IG1' },
-      { id: '2.2', title: 'Ensure Authorized Software is Currently Supported', ig: 'IG1' },
-      { id: '2.3', title: 'Address Unauthorized Software', ig: 'IG1' },
-      { id: '2.4', title: 'Utilize Automated Software Inventory Tools', ig: 'IG2' },
-      { id: '2.5', title: 'Allowlist Authorized Software', ig: 'IG2' },
-    ],
-  },
-  {
-    id: 3, title: 'Data Protection',
-    safeguards: [
-      { id: '3.1', title: 'Establish and Maintain a Data Management Process', ig: 'IG1' },
-      { id: '3.2', title: 'Establish and Maintain a Data Inventory', ig: 'IG1' },
-      { id: '3.3', title: 'Configure Data Access Control Lists', ig: 'IG1' },
-    ],
-  },
-  {
-    id: 4, title: 'Secure Configuration',
-    safeguards: [
-      { id: '4.1', title: 'Establish and Maintain a Secure Configuration Process', ig: 'IG1' },
-      { id: '4.2', title: 'Establish and Maintain a Secure Configuration Process for Network Infrastructure', ig: 'IG1' },
-    ],
-  },
-  {
-    id: 5, title: 'Account Management',
-    safeguards: [
-      { id: '5.1', title: 'Establish and Maintain an Inventory of Accounts', ig: 'IG1' },
-      { id: '5.2', title: 'Use Unique Passwords', ig: 'IG1' },
-      { id: '5.3', title: 'Disable Dormant Accounts', ig: 'IG1' },
-    ],
-  },
-  { id: 6, title: 'Access Control Management', safeguards: [{ id: '6.1', title: 'Establish an Access Granting Process', ig: 'IG1' }, { id: '6.2', title: 'Establish an Access Revoking Process', ig: 'IG1' }] },
-  { id: 7, title: 'Continuous Vulnerability Management', safeguards: [{ id: '7.1', title: 'Establish and Maintain a Vulnerability Management Process', ig: 'IG1' }] },
-  { id: 8, title: 'Audit Log Management', safeguards: [{ id: '8.1', title: 'Establish and Maintain an Audit Log Management Process', ig: 'IG1' }] },
-  { id: 9, title: 'Email and Web Browser Protections', safeguards: [{ id: '9.1', title: 'Ensure Use of Only Fully Supported Browsers and Email Clients', ig: 'IG1' }] },
-  { id: 10, title: 'Malware Defenses', safeguards: [{ id: '10.1', title: 'Deploy and Maintain Anti-Malware Software', ig: 'IG1' }] },
-  { id: 11, title: 'Data Recovery', safeguards: [{ id: '11.1', title: 'Establish and Maintain a Data Recovery Process', ig: 'IG1' }] },
-  { id: 12, title: 'Network Infrastructure Management', safeguards: [{ id: '12.1', title: 'Ensure Network Infrastructure is Up-to-Date', ig: 'IG1' }] },
-  { id: 13, title: 'Network Monitoring and Defense', safeguards: [{ id: '13.1', title: 'Centralize Security Event Alerting', ig: 'IG2' }] },
-  { id: 14, title: 'Security Awareness Training', safeguards: [{ id: '14.1', title: 'Establish and Maintain a Security Awareness Program', ig: 'IG1' }] },
-  { id: 15, title: 'Service Provider Management', safeguards: [{ id: '15.1', title: 'Establish and Maintain an Inventory of Service Providers', ig: 'IG1' }] },
-  { id: 16, title: 'Application Software Security', safeguards: [{ id: '16.1', title: 'Establish and Maintain a Secure Application Development Process', ig: 'IG2' }] },
-  { id: 17, title: 'Incident Response Management', safeguards: [{ id: '17.1', title: 'Designate Personnel to Manage Incident Handling', ig: 'IG1' }] },
-  { id: 18, title: 'Penetration Testing', safeguards: [{ id: '18.1', title: 'Establish and Maintain a Penetration Testing Program', ig: 'IG2' }] },
-]
 
 // Demo safeguard assessment data
 function createDemoAssessment(safeguardId: string): SafeguardAssessment {
@@ -115,7 +53,7 @@ export function AssessmentWorkspace({ assessmentId }: AssessmentWorkspaceProps) 
   const [selectedSafeguard, setSelectedSafeguard] = useState<string | null>('1.1')
   const [safeguardAssessments, setSafeguardAssessments] = useState<Map<string, SafeguardAssessment>>(() => {
     const map = new Map<string, SafeguardAssessment>()
-    CIS_CONTROLS.forEach((control) => {
+    CIS_CONTROLS_DATA.forEach((control) => {
       control.safeguards.forEach((sg) => {
         const demo = createDemoAssessment(sg.id)
         demo.safeguard.title = sg.title
@@ -164,7 +102,7 @@ export function AssessmentWorkspace({ assessmentId }: AssessmentWorkspaceProps) 
           <p className="text-xs text-muted-foreground">Select a safeguard to assess</p>
         </div>
         <div className="p-2">
-          {CIS_CONTROLS.map((control) => {
+          {CIS_CONTROLS_DATA.map((control) => {
             const isExpanded = expandedControls.has(control.id)
             return (
               <div key={control.id} className="mb-1">
@@ -219,7 +157,7 @@ export function AssessmentWorkspace({ assessmentId }: AssessmentWorkspaceProps) 
       <div className="flex-1 overflow-y-auto">
         {selectedAssessment ? (
           <SafeguardCard
-            safeguardAssessment={{ ...selectedAssessment, safeguard: { ...selectedAssessment.safeguard, title: CIS_CONTROLS.flatMap(c => c.safeguards).find(s => s.id === selectedSafeguard)?.title ?? selectedAssessment.safeguard.title } }}
+            safeguardAssessment={{ ...selectedAssessment, safeguard: { ...selectedAssessment.safeguard, title: CIS_CONTROLS_DATA.flatMap(c => c.safeguards).find(s => s.id === selectedSafeguard)?.title ?? selectedAssessment.safeguard.title } }}
             onUpdate={(data) => handleUpdateSafeguard(selectedSafeguard!, data)}
             onRequestAI={() => {
               // Would open AI chat panel
