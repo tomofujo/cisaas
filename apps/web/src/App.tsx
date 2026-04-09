@@ -15,6 +15,8 @@ import ProjectDetailPage from '@/pages/ProjectDetailPage'
 import ReferencePage from '@/pages/ReferencePage'
 import ReportsPage from '@/pages/ReportsPage'
 import SettingsPage from '@/pages/SettingsPage'
+import RAMPage from '@/pages/RAMPage'
+import RAMWizardPage from '@/pages/RAMWizardPage'
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
@@ -69,6 +71,8 @@ export default function App() {
         <Route path="/reference" element={<ReferencePage />} />
         <Route path="/reports" element={<ReportsPage />} />
         <Route path="/settings" element={<SettingsPage />} />
+        <Route path="/ram" element={<RAMPage />} />
+        <Route path="/ram/wizard" element={<RAMWizardPage />} />
       </Route>
 
       {/* Catch-all */}

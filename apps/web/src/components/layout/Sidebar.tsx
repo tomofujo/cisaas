@@ -24,6 +24,7 @@ const navItems = [
   { label: 'Projects', icon: KanbanSquare, href: '/projects' },
   { label: 'Reports', icon: BarChart3, href: '/reports' },
   { label: 'Reference Library', icon: BookOpen, href: '/reference' },
+  { label: 'Risk Assessment', icon: Shield, href: '/ram' },
   { label: 'AI Assistant', icon: Bot, href: '/ai' },
 ]
 
