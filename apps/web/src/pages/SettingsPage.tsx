@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Plus, Mail, Trash2 } from 'lucide-react'
+import { useState, useEffect } from 'react'
+import { Plus, Trash2 } from 'lucide-react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -17,29 +17,29 @@ import {
 } from '@/components/ui/select'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { useOrganisation } from '@/hooks/useOrganisation'
-import type { UserRole } from '@/types'
-
-interface TeamMember {
-  id: string
-  name: string
-  email: string
-  role: UserRole
-  joinedAt: string
-}
-
-const DEMO_TEAM: TeamMember[] = [
-  { id: 'user-1', name: 'Alex Chen', email: 'alex@acmecorp.com', role: 'owner', joinedAt: '2025-01-01' },
-  { id: 'user-2', name: 'Sarah Kim', email: 'sarah@acmecorp.com', role: 'admin', joinedAt: '2025-03-15' },
-  { id: 'user-3', name: 'Jordan Patel', email: 'jordan@acmecorp.com', role: 'analyst', joinedAt: '2025-06-01' },
-  { id: 'user-4', name: 'Casey Williams', email: 'casey@acmecorp.com', role: 'viewer', joinedAt: '2025-09-10' },
-]
+import { useAuthStore } from '@/stores/auth'
+import type { User, UserRole } from '@/types'
 
 export default function SettingsPage() {
-  const { currentOrg } = useOrganisation()
-  const [orgName, setOrgName] = useState(currentOrg?.name ?? 'Acme Corp')
-  const [industry, setIndustry] = useState(currentOrg?.industry ?? 'technology')
-  const [orgSize, setOrgSize] = useState(currentOrg?.size ?? 'medium')
-  const [team] = useState<TeamMember[]>(DEMO_TEAM)
+  const { currentOrg, members, fetchMembers } = useOrganisation()
+  const user = useAuthStore((s) => s.user)
+  const [orgName, setOrgName] = useState(currentOrg?.name ?? '')
+  const [industry, setIndustry] = useState<string>(currentOrg?.industry ?? '')
+  const [orgSize, setOrgSize] = useState<string>(currentOrg?.size ?? '')
+
+  useEffect(() => {
+    if (user?.organisationId) {
+      fetchMembers(user.organisationId)
+    }
+  }, [user?.organisationId, fetchMembers])
+
+  useEffect(() => {
+    if (currentOrg) {
+      setOrgName(currentOrg.name)
+      if (currentOrg.industry) setIndustry(currentOrg.industry)
+      if (currentOrg.size) setOrgSize(currentOrg.size)
+    }
+  }, [currentOrg])
 
   const [notifications, setNotifications] = useState({
     assessmentUpdates: true,
@@ -88,7 +88,7 @@ export default function SettingsPage() {
                   <Label>Industry</Label>
                   <Select value={industry} onValueChange={setIndustry}>
                     <SelectTrigger>
-                      <SelectValue />
+                      <SelectValue placeholder="Select industry" />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="technology">Technology</SelectItem>
@@ -107,7 +107,7 @@ export default function SettingsPage() {
                   <Label>Company Size</Label>
                   <Select value={orgSize} onValueChange={setOrgSize}>
                     <SelectTrigger>
-                      <SelectValue />
+                      <SelectValue placeholder="Select size" />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="small">1-50 employees</SelectItem>
@@ -140,33 +140,39 @@ export default function SettingsPage() {
               </div>
             </CardHeader>
             <CardContent>
-              <div className="space-y-4">
-                {team.map((member) => (
-                  <div key={member.id} className="flex items-center justify-between py-3">
-                    <div className="flex items-center gap-3">
-                      <Avatar className="h-9 w-9">
-                        <AvatarFallback className="text-xs">
-                          {member.name.split(' ').map((n) => n[0]).join('')}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div>
-                        <p className="text-sm font-medium">{member.name}</p>
-                        <p className="text-xs text-muted-foreground">{member.email}</p>
+              {members.length === 0 ? (
+                <p className="text-sm text-muted-foreground py-4 text-center">
+                  No team members found. Invite colleagues to collaborate on compliance.
+                </p>
+              ) : (
+                <div className="space-y-4">
+                  {members.map((member) => (
+                    <div key={member.id} className="flex items-center justify-between py-3">
+                      <div className="flex items-center gap-3">
+                        <Avatar className="h-9 w-9">
+                          <AvatarFallback className="text-xs">
+                            {member.name.split(' ').map((n: string) => n[0]).join('')}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div>
+                          <p className="text-sm font-medium">{member.name}</p>
+                          <p className="text-xs text-muted-foreground">{member.email}</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <Badge variant="outline" className="capitalize text-xs">
+                          {member.role}
+                        </Badge>
+                        {member.role !== 'owner' && (
+                          <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive">
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        )}
                       </div>
                     </div>
-                    <div className="flex items-center gap-3">
-                      <Badge variant="outline" className="capitalize text-xs">
-                        {member.role}
-                      </Badge>
-                      {member.role !== 'owner' && (
-                        <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive">
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
             </CardContent>
           </Card>
         </TabsContent>

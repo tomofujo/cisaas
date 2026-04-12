@@ -36,33 +36,17 @@ interface DocumentEditorProps {
   docId: string
 }
 
-const DEMO_CONTENT = `<h1>Acceptable Use Policy</h1>
-<h2>1. Purpose</h2>
-<p>This policy establishes acceptable and unacceptable use of electronic devices and network resources at Acme Corp in conjunction with its established culture of ethical and lawful behaviour, openness, trust, and integrity.</p>
-<h2>2. Scope</h2>
-<p>This policy applies to employees, contractors, consultants, temporary workers, and other workers at Acme Corp, including all personnel affiliated with third parties that access Acme Corp networks or systems.</p>
-<h2>3. Policy</h2>
-<h3>3.1 General Use</h3>
-<p>Users are responsible for exercising good judgement regarding the reasonableness of personal use. All users must comply with this policy and any applicable laws and regulations.</p>
-<ul>
-<li>All devices must have approved endpoint protection software installed</li>
-<li>Passwords must meet the minimum complexity requirements</li>
-<li>Multi-factor authentication must be enabled for all remote access</li>
-</ul>
-<h3>3.2 Security Requirements</h3>
-<p>Users must ensure that all computing devices are protected by strong passwords and that devices lock automatically after a period of inactivity.</p>`
-
 export function DocumentEditor({ docId }: DocumentEditorProps) {
   const navigate = useNavigate()
-  const [title, setTitle] = useState('Acceptable Use Policy')
+  const [title, setTitle] = useState('')
   const [status, setStatus] = useState<DocumentStatus>('draft')
   const [isSaving, setIsSaving] = useState(false)
   const [docType, setDocType] = useState('policy')
-  const [safeguardRef, setSafeguardRef] = useState('1.1')
+  const [safeguardRef, setSafeguardRef] = useState('')
 
   const editor = useEditor({
     extensions: [StarterKit],
-    content: DEMO_CONTENT,
+    content: '<p>Start writing your document here...</p>',
     editorProps: {
       attributes: {
         class:
@@ -248,16 +232,10 @@ export function DocumentEditor({ docId }: DocumentEditorProps) {
 
           <div className="space-y-1 text-xs text-muted-foreground">
             <p>
-              <span className="font-medium">Version:</span> 3
+              <span className="font-medium">Version:</span> 1
             </p>
             <p>
-              <span className="font-medium">Created by:</span> Alex Chen
-            </p>
-            <p>
-              <span className="font-medium">Created:</span> {formatDate('2026-01-10')}
-            </p>
-            <p>
-              <span className="font-medium">Last modified:</span> {formatDate('2026-03-15')}
+              <span className="font-medium">Status:</span> New document
             </p>
           </div>
         </div>

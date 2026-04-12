@@ -56,25 +56,3 @@ export const useOrgStore = create<OrgState>()(
     }
   )
 )
-
-// Demo organisation
-export const DEMO_ORG: Organisation = {
-  id: 'org-1',
-  name: 'Acme Corp',
-  industry: 'technology',
-  size: 'medium',
-  country: 'GB',
-  implementationGroup: 'IG2',
-  regulatoryFrameworks: ['GDPR', 'NIS2'],
-  technologyStack: {
-    identityProvider: 'Microsoft Entra ID',
-    endpointProtection: 'Microsoft Defender',
-    emailSecurity: 'Microsoft 365 Defender',
-    cloudProviders: ['Azure', 'AWS'],
-    siem: 'Microsoft Sentinel',
-    mfa: 'Microsoft Authenticator',
-    other: [],
-  },
-  createdAt: '2024-01-01T00:00:00Z',
-  updatedAt: '2024-06-01T00:00:00Z',
-}

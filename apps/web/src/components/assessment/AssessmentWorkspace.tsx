@@ -23,25 +23,22 @@ interface AssessmentWorkspaceProps {
   assessmentId: string
 }
 
-// Demo safeguard assessment data
-function createDemoAssessment(safeguardId: string): SafeguardAssessment {
-  const statuses: SafeguardStatus[] = ['not_started', 'in_progress', 'implemented', 'not_applicable']
-  const randomStatus = statuses[Math.floor(Math.random() * 3)] // weighted towards first 3
+function createEmptyAssessment(safeguardId: string, title: string): SafeguardAssessment {
   return {
     id: `sa-${safeguardId}`,
-    assessmentId: 'assess-1',
+    assessmentId: '',
     safeguardId,
     safeguard: {
       id: safeguardId,
       controlId: parseInt(safeguardId.split('.')[0]),
-      title: '',
-      description: 'Safeguard description placeholder for assessment workspace.',
+      title,
+      description: '',
       implementationGroup: 'IG1',
       assetType: 'Devices',
       securityFunction: 'identify',
     },
-    status: randomStatus,
-    maturityLevel: randomStatus === 'implemented' ? 3 : randomStatus === 'in_progress' ? 1 : 0,
+    status: 'not_started',
+    maturityLevel: 0,
     notes: '',
     evidence: [],
     updatedAt: new Date().toISOString(),
@@ -55,9 +52,7 @@ export function AssessmentWorkspace({ assessmentId }: AssessmentWorkspaceProps) 
     const map = new Map<string, SafeguardAssessment>()
     CIS_CONTROLS_DATA.forEach((control) => {
       control.safeguards.forEach((sg) => {
-        const demo = createDemoAssessment(sg.id)
-        demo.safeguard.title = sg.title
-        map.set(sg.id, demo)
+        map.set(sg.id, createEmptyAssessment(sg.id, sg.title))
       })
     })
     return map

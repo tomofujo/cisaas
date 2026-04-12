@@ -1,10 +1,9 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Plus, ClipboardCheck, Search } from 'lucide-react'
+import { Plus, ClipboardCheck } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
 import {
   Select,
   SelectContent,
@@ -13,51 +12,9 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { cn, formatDate, getStatusColor } from '@/lib/utils'
+import { useAuthStore } from '@/stores/auth'
+import { assessmentApi } from '@/lib/api'
 import type { Assessment } from '@/types'
-
-const DEMO_ASSESSMENTS: Assessment[] = [
-  {
-    id: 'assess-1',
-    organisationId: 'org-1',
-    name: 'Q1 2026 CIS Assessment',
-    description: 'Quarterly compliance assessment',
-    status: 'in_progress',
-    implementationGroup: 'IG2',
-    overallScore: 58,
-    createdAt: '2026-01-15T10:00:00Z',
-    updatedAt: '2026-03-20T14:30:00Z',
-    createdBy: 'Alex Chen',
-    safeguardAssessments: [],
-  },
-  {
-    id: 'assess-2',
-    organisationId: 'org-1',
-    name: 'Q4 2025 CIS Assessment',
-    description: 'End of year compliance review',
-    status: 'completed',
-    implementationGroup: 'IG2',
-    overallScore: 48,
-    createdAt: '2025-10-01T09:00:00Z',
-    updatedAt: '2025-12-20T16:00:00Z',
-    completedAt: '2025-12-20T16:00:00Z',
-    createdBy: 'Sarah Kim',
-    safeguardAssessments: [],
-  },
-  {
-    id: 'assess-3',
-    organisationId: 'org-1',
-    name: 'Initial Baseline Assessment',
-    description: 'First assessment to establish baseline',
-    status: 'completed',
-    implementationGroup: 'IG1',
-    overallScore: 35,
-    createdAt: '2025-07-01T08:00:00Z',
-    updatedAt: '2025-08-15T11:00:00Z',
-    completedAt: '2025-08-15T11:00:00Z',
-    createdBy: 'Alex Chen',
-    safeguardAssessments: [],
-  },
-]
 
 function getScoreColor(score: number): string {
   if (score >= 80) return 'text-green-600'
@@ -68,9 +25,29 @@ function getScoreColor(score: number): string {
 
 export default function AssessmentsPage() {
   const navigate = useNavigate()
+  const user = useAuthStore((s) => s.user)
   const [statusFilter, setStatusFilter] = useState<string>('all')
   const [igFilter, setIgFilter] = useState<string>('all')
-  const [assessments] = useState<Assessment[]>(DEMO_ASSESSMENTS)
+  const [assessments, setAssessments] = useState<Assessment[]>([])
+  const [isLoading, setIsLoading] = useState(true)
+
+  useEffect(() => {
+    async function fetchAssessments() {
+      if (!user?.organisationId) {
+        setIsLoading(false)
+        return
+      }
+      try {
+        const data = await assessmentApi.list(user.organisationId)
+        setAssessments(data)
+      } catch {
+        // API may return empty if no assessments yet
+      } finally {
+        setIsLoading(false)
+      }
+    }
+    fetchAssessments()
+  }, [user?.organisationId])
 
   const filtered = assessments.filter((a) => {
     if (statusFilter !== 'all' && a.status !== statusFilter) return false
@@ -120,14 +97,23 @@ export default function AssessmentsPage() {
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-16">
             <ClipboardCheck className="h-12 w-12 text-muted-foreground mb-4" />
-            <h3 className="text-lg font-semibold mb-1">No assessments found</h3>
-            <p className="text-sm text-muted-foreground mb-4">
-              Get started by creating your first compliance assessment.
-            </p>
-            <Button onClick={() => navigate('/assessments/new')} className="gap-2">
-              <Plus className="h-4 w-4" />
-              New Assessment
-            </Button>
+            <h3 className="text-lg font-semibold mb-1">
+              {isLoading ? 'Loading assessments...' : 'No assessments yet'}
+            </h3>
+            {!isLoading && (
+              <>
+                <p className="text-sm text-muted-foreground mb-1">
+                  Create your first CIS Controls assessment to begin evaluating your security posture.
+                </p>
+                <p className="text-sm text-muted-foreground mb-4">
+                  Each assessment walks you through all 153 safeguards across the 18 CIS Controls.
+                </p>
+                <Button onClick={() => navigate('/assessments/new')} className="gap-2">
+                  <Plus className="h-4 w-4" />
+                  New Assessment
+                </Button>
+              </>
+            )}
           </CardContent>
         </Card>
       ) : (

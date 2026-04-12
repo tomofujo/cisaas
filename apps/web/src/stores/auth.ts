@@ -16,7 +16,7 @@ interface AuthState {
 
 export const useAuthStore = create<AuthState>()(
   persist(
-    (set, get) => ({
+    (set) => ({
       user: null,
       token: null,
       isLoading: false,
@@ -53,18 +53,6 @@ export const useAuthStore = create<AuthState>()(
           set({ isLoading: false })
           return
         }
-        // If demo token, keep existing state
-        if (token === 'demo-token') {
-          const currentUser = get().user
-          if (currentUser) {
-            set({ isAuthenticated: true, isLoading: false })
-            return
-          }
-          // Demo token but no user in state - clear it
-          localStorage.removeItem('cisforge_token')
-          set({ isLoading: false })
-          return
-        }
         set({ isLoading: true })
         try {
           const user = await authApi.me()
@@ -81,18 +69,3 @@ export const useAuthStore = create<AuthState>()(
     }
   )
 )
-
-// Demo user for development - bypasses API entirely
-export function useDemoAuth() {
-  const demoUser: User = {
-    id: 'user-1',
-    email: 'demo@cisforge.io',
-    name: 'Alex Chen',
-    role: 'admin',
-    organisationId: 'org-1',
-    createdAt: new Date().toISOString(),
-    avatarUrl: undefined,
-  }
-  localStorage.setItem('cisforge_token', 'demo-token')
-  useAuthStore.setState({ user: demoUser, isAuthenticated: true, token: 'demo-token', isLoading: false })
-}

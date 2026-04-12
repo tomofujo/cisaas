@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { FileBarChart, FileText, Download, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
@@ -10,12 +10,8 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Label } from '@/components/ui/label'
-
-const DEMO_ASSESSMENTS = [
-  { id: 'assess-1', name: 'Q1 2026 CIS Assessment' },
-  { id: 'assess-2', name: 'Q4 2025 CIS Assessment' },
-  { id: 'assess-3', name: 'Initial Baseline Assessment' },
-]
+import { useAuthStore } from '@/stores/auth'
+import { assessmentApi } from '@/lib/api'
 
 const reports = [
   {
@@ -42,8 +38,23 @@ const reports = [
 ]
 
 export default function ReportsPage() {
+  const user = useAuthStore((s) => s.user)
+  const [assessments, setAssessments] = useState<{ id: string; name: string }[]>([])
   const [selectedAssessment, setSelectedAssessment] = useState<string>('')
   const [generating, setGenerating] = useState<string | null>(null)
+
+  useEffect(() => {
+    async function fetchAssessments() {
+      if (!user?.organisationId) return
+      try {
+        const data = await assessmentApi.list(user.organisationId)
+        setAssessments(data.map((a) => ({ id: a.id, name: a.name })))
+      } catch {
+        // No assessments available
+      }
+    }
+    fetchAssessments()
+  }, [user?.organisationId])
 
   async function handleGenerate(reportId: string) {
     if (!selectedAssessment) return
@@ -64,16 +75,21 @@ export default function ReportsPage() {
         <Label>Select Assessment</Label>
         <Select value={selectedAssessment} onValueChange={setSelectedAssessment}>
           <SelectTrigger>
-            <SelectValue placeholder="Choose an assessment..." />
+            <SelectValue placeholder={assessments.length === 0 ? 'No assessments available' : 'Choose an assessment...'} />
           </SelectTrigger>
           <SelectContent>
-            {DEMO_ASSESSMENTS.map((a) => (
+            {assessments.map((a) => (
               <SelectItem key={a.id} value={a.id}>
                 {a.name}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
+        {assessments.length === 0 && (
+          <p className="text-xs text-muted-foreground">
+            Create an assessment first to generate reports.
+          </p>
+        )}
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

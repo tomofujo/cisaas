@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
-import { useAuthStore, useDemoAuth } from '@/stores/auth'
+import { useAuthStore } from '@/stores/auth'
 
 export default function LoginPage() {
   const navigate = useNavigate()
@@ -22,13 +22,8 @@ export default function LoginPage() {
       await login(email, password)
       navigate('/')
     } catch {
-      setError('Invalid email or password. Try the demo login instead.')
+      setError('Invalid email or password.')
     }
-  }
-
-  function handleDemoLogin() {
-    useDemoAuth()
-    navigate('/')
   }
 
   return (
@@ -86,14 +81,6 @@ export default function LoginPage() {
               <Button type="submit" className="w-full" disabled={isLoading}>
                 {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Sign in
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                className="w-full"
-                onClick={handleDemoLogin}
-              >
-                Demo Login
               </Button>
               <p className="text-sm text-muted-foreground text-center">
                 Don't have an account?{' '}

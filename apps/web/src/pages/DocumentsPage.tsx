@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Plus, FileText, Search } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -13,26 +13,9 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { cn, formatDate, getStatusColor } from '@/lib/utils'
-import type { Document as CISDocument, DocumentStatus } from '@/types'
-
-interface DemoDoc {
-  id: string
-  title: string
-  type: string
-  status: DocumentStatus
-  safeguardRef?: string
-  version: number
-  updatedAt: string
-}
-
-const DEMO_DOCUMENTS: DemoDoc[] = [
-  { id: 'doc-1', title: 'Acceptable Use Policy', type: 'policy', status: 'approved', safeguardRef: '1.1', version: 3, updatedAt: '2026-03-15T10:00:00Z' },
-  { id: 'doc-2', title: 'Incident Response Plan', type: 'procedure', status: 'review', safeguardRef: '17.1', version: 2, updatedAt: '2026-03-10T14:30:00Z' },
-  { id: 'doc-3', title: 'Data Classification Standard', type: 'standard', status: 'draft', safeguardRef: '3.1', version: 1, updatedAt: '2026-03-05T09:00:00Z' },
-  { id: 'doc-4', title: 'Backup and Recovery Procedure', type: 'procedure', status: 'approved', safeguardRef: '11.1', version: 2, updatedAt: '2026-02-20T11:00:00Z' },
-  { id: 'doc-5', title: 'Access Control Policy', type: 'policy', status: 'draft', safeguardRef: '6.1', version: 1, updatedAt: '2026-03-22T16:00:00Z' },
-  { id: 'doc-6', title: 'Vulnerability Management Procedure', type: 'procedure', status: 'archived', safeguardRef: '7.1', version: 4, updatedAt: '2025-12-01T08:00:00Z' },
-]
+import { useAuthStore } from '@/stores/auth'
+import { documentApi } from '@/lib/api'
+import type { Document } from '@/types'
 
 const typeColors: Record<string, string> = {
   policy: 'bg-blue-100 text-blue-700',
@@ -42,10 +25,30 @@ const typeColors: Record<string, string> = {
 
 export default function DocumentsPage() {
   const navigate = useNavigate()
+  const user = useAuthStore((s) => s.user)
   const [typeFilter, setTypeFilter] = useState<string>('all')
   const [statusFilter, setStatusFilter] = useState<string>('all')
   const [search, setSearch] = useState('')
-  const [documents] = useState<DemoDoc[]>(DEMO_DOCUMENTS)
+  const [documents, setDocuments] = useState<Document[]>([])
+  const [isLoading, setIsLoading] = useState(true)
+
+  useEffect(() => {
+    async function fetchDocuments() {
+      if (!user?.organisationId) {
+        setIsLoading(false)
+        return
+      }
+      try {
+        const data = await documentApi.list(user.organisationId)
+        setDocuments(data)
+      } catch {
+        // API may return empty if no documents yet
+      } finally {
+        setIsLoading(false)
+      }
+    }
+    fetchDocuments()
+  }, [user?.organisationId])
 
   const filtered = documents.filter((doc) => {
     if (typeFilter !== 'all' && doc.type !== typeFilter) return false
@@ -106,14 +109,23 @@ export default function DocumentsPage() {
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-16">
             <FileText className="h-12 w-12 text-muted-foreground mb-4" />
-            <h3 className="text-lg font-semibold mb-1">No documents found</h3>
-            <p className="text-sm text-muted-foreground mb-4">
-              Create your first document or adjust your filters.
-            </p>
-            <Button className="gap-2">
-              <Plus className="h-4 w-4" />
-              Generate Document
-            </Button>
+            <h3 className="text-lg font-semibold mb-1">
+              {isLoading ? 'Loading documents...' : 'No documents yet'}
+            </h3>
+            {!isLoading && (
+              <>
+                <p className="text-sm text-muted-foreground mb-1">
+                  Create security policies, procedures, and standards mapped to CIS Controls.
+                </p>
+                <p className="text-sm text-muted-foreground mb-4">
+                  Use the AI assistant to generate document templates based on your technology stack.
+                </p>
+                <Button className="gap-2">
+                  <Plus className="h-4 w-4" />
+                  Generate Document
+                </Button>
+              </>
+            )}
           </CardContent>
         </Card>
       ) : (
@@ -135,14 +147,14 @@ export default function DocumentsPage() {
               <CardContent className="p-4">
                 <div className="md:grid md:grid-cols-[1fr_100px_100px_80px_60px_120px] md:gap-4 md:items-center space-y-2 md:space-y-0">
                   <span className="font-medium text-sm">{doc.title}</span>
-                  <Badge variant="outline" className={cn('text-xs', typeColors[doc.type])}>
+                  <Badge variant="outline" className={cn('text-xs', typeColors[doc.type] ?? '')}>
                     {doc.type}
                   </Badge>
                   <Badge variant="outline" className={cn('text-xs', getStatusColor(doc.status))}>
                     {doc.status}
                   </Badge>
                   <span className="text-xs text-muted-foreground font-mono">{doc.safeguardRef ?? '-'}</span>
-                  <span className="text-xs text-muted-foreground">v{doc.version}</span>
+                  <span className="text-xs text-muted-foreground">v{doc.version ?? 1}</span>
                   <span className="text-xs text-muted-foreground">{formatDate(doc.updatedAt)}</span>
                 </div>
               </CardContent>

@@ -37,24 +37,9 @@ interface Comment {
   timestamp: string
 }
 
-const DEMO_COMMENTS: Comment[] = [
-  {
-    id: 'c1',
-    author: 'Alex Chen',
-    content: 'Started working on this. Will need access to the endpoint management console.',
-    timestamp: '2026-03-25T10:00:00Z',
-  },
-  {
-    id: 'c2',
-    author: 'Sarah Kim',
-    content: 'Access granted. Let me know if you need anything else.',
-    timestamp: '2026-03-25T11:30:00Z',
-  },
-]
-
 export function TaskDetail({ task, open, onClose, onUpdate }: TaskDetailProps) {
   const [newComment, setNewComment] = useState('')
-  const [comments] = useState<Comment[]>(DEMO_COMMENTS)
+  const [comments] = useState<Comment[]>([])
 
   if (!task) return null
 
@@ -172,25 +157,31 @@ export function TaskDetail({ task, open, onClose, onUpdate }: TaskDetailProps) {
           {/* Comments */}
           <div className="space-y-4">
             <h4 className="text-sm font-semibold">Comments ({comments.length})</h4>
-            <div className="space-y-3">
-              {comments.map((comment) => (
-                <div key={comment.id} className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <div className="flex items-center justify-center w-6 h-6 rounded-full bg-primary/10 text-primary text-xs font-medium">
-                      {comment.author
-                        .split(' ')
-                        .map((n) => n[0])
-                        .join('')}
+            {comments.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                No comments yet. Be the first to add one.
+              </p>
+            ) : (
+              <div className="space-y-3">
+                {comments.map((comment) => (
+                  <div key={comment.id} className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <div className="flex items-center justify-center w-6 h-6 rounded-full bg-primary/10 text-primary text-xs font-medium">
+                        {comment.author
+                          .split(' ')
+                          .map((n) => n[0])
+                          .join('')}
+                      </div>
+                      <span className="text-sm font-medium">{comment.author}</span>
+                      <span className="text-xs text-muted-foreground">
+                        {formatRelativeTime(comment.timestamp)}
+                      </span>
                     </div>
-                    <span className="text-sm font-medium">{comment.author}</span>
-                    <span className="text-xs text-muted-foreground">
-                      {formatRelativeTime(comment.timestamp)}
-                    </span>
+                    <p className="text-sm text-muted-foreground ml-8">{comment.content}</p>
                   </div>
-                  <p className="text-sm text-muted-foreground ml-8">{comment.content}</p>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
 
             <div className="flex gap-2">
               <Textarea
@@ -216,22 +207,14 @@ export function TaskDetail({ task, open, onClose, onUpdate }: TaskDetailProps) {
           {/* Activity Timeline */}
           <div className="space-y-3">
             <h4 className="text-sm font-semibold">Activity</h4>
-            <div className="space-y-2">
-              {[
-                { action: 'Status changed to In Progress', time: '2026-03-25T09:00:00Z', actor: 'Alex Chen' },
-                { action: 'Task created', time: task.createdAt, actor: 'Sarah Kim' },
-              ].map((activity, i) => (
-                <div key={i} className="flex items-start gap-2 text-xs">
-                  <div className="w-1.5 h-1.5 rounded-full bg-muted-foreground mt-1.5 shrink-0" />
-                  <div>
-                    <span className="text-foreground">{activity.actor}</span>{' '}
-                    <span className="text-muted-foreground">{activity.action}</span>
-                    <span className="text-muted-foreground block">
-                      {formatRelativeTime(activity.time)}
-                    </span>
-                  </div>
-                </div>
-              ))}
+            <div className="flex items-start gap-2 text-xs">
+              <div className="w-1.5 h-1.5 rounded-full bg-muted-foreground mt-1.5 shrink-0" />
+              <div>
+                <span className="text-muted-foreground">Task created</span>
+                <span className="text-muted-foreground block">
+                  {formatRelativeTime(task.createdAt)}
+                </span>
+              </div>
             </div>
           </div>
         </div>

@@ -42,57 +42,6 @@ const COLUMNS: Column[] = [
   { id: 'done', title: 'Done', color: 'bg-green-400' },
 ]
 
-const DEMO_TASKS: Task[] = [
-  {
-    id: 'task-1', projectId: 'proj-1', title: 'Deploy endpoint detection agents',
-    description: 'Roll out CrowdStrike Falcon to all endpoints',
-    status: 'in_progress', priority: 'high', assignedTo: 'Alex Chen',
-    dueDate: '2026-04-15', safeguardId: '10.1', tags: ['endpoint'],
-    createdBy: 'Sarah Kim', createdAt: '2026-03-01T10:00:00Z', updatedAt: '2026-03-20T14:00:00Z', order: 0,
-  },
-  {
-    id: 'task-2', projectId: 'proj-1', title: 'Configure MFA for all admin accounts',
-    description: 'Enable MFA on Microsoft Entra ID for all privileged accounts',
-    status: 'todo', priority: 'critical', assignedTo: 'Jordan Patel',
-    dueDate: '2026-04-01', safeguardId: '6.5', tags: ['identity'],
-    createdBy: 'Alex Chen', createdAt: '2026-03-05T09:00:00Z', updatedAt: '2026-03-05T09:00:00Z', order: 0,
-  },
-  {
-    id: 'task-3', projectId: 'proj-1', title: 'Complete asset inventory spreadsheet',
-    description: 'Document all hardware and virtual assets',
-    status: 'done', priority: 'medium', assignedTo: 'Casey Williams',
-    dueDate: '2026-03-20', safeguardId: '1.1', tags: ['inventory'],
-    createdBy: 'Alex Chen', createdAt: '2026-02-15T08:00:00Z', updatedAt: '2026-03-18T16:00:00Z', order: 0,
-  },
-  {
-    id: 'task-4', projectId: 'proj-1', title: 'Review firewall rules',
-    description: 'Audit and document all firewall rules across network segments',
-    status: 'review', priority: 'medium', assignedTo: 'Sarah Kim',
-    dueDate: '2026-04-10', safeguardId: '4.4', tags: ['network'],
-    createdBy: 'Alex Chen', createdAt: '2026-03-10T11:00:00Z', updatedAt: '2026-03-22T09:00:00Z', order: 0,
-  },
-  {
-    id: 'task-5', projectId: 'proj-1', title: 'Set up vulnerability scanning schedule',
-    description: 'Configure weekly automated vulnerability scans',
-    status: 'todo', priority: 'high', assignedTo: 'Jordan Patel',
-    dueDate: '2026-04-05', safeguardId: '7.5', tags: ['vulnerability'],
-    createdBy: 'Sarah Kim', createdAt: '2026-03-12T10:00:00Z', updatedAt: '2026-03-12T10:00:00Z', order: 1,
-  },
-  {
-    id: 'task-6', projectId: 'proj-1', title: 'Implement data classification policy',
-    status: 'backlog' as TaskStatus, priority: 'low',
-    dueDate: '2026-05-01', safeguardId: '3.1', tags: ['data'],
-    createdBy: 'Alex Chen', createdAt: '2026-03-15T14:00:00Z', updatedAt: '2026-03-15T14:00:00Z', order: 0,
-  },
-  {
-    id: 'task-7', projectId: 'proj-1', title: 'Waiting on vendor license key',
-    description: 'Blocked until we receive the SIEM license from vendor',
-    status: 'blocked' as TaskStatus, priority: 'high', assignedTo: 'Alex Chen',
-    dueDate: '2026-04-20', safeguardId: '8.2', tags: ['siem'],
-    createdBy: 'Sarah Kim', createdAt: '2026-03-18T09:00:00Z', updatedAt: '2026-03-22T11:00:00Z', order: 0,
-  },
-]
-
 function KanbanColumn({
   column,
   tasks,
@@ -134,8 +83,8 @@ function KanbanColumn({
   )
 }
 
-export function KanbanBoard({ projectId }: KanbanBoardProps) {
-  const [tasks, setTasks] = useState<Task[]>(DEMO_TASKS)
+export function KanbanBoard({ projectId: _projectId }: KanbanBoardProps) {
+  const [tasks, setTasks] = useState<Task[]>([])
   const [selectedTask, setSelectedTask] = useState<Task | null>(null)
   const [detailOpen, setDetailOpen] = useState(false)
   const [activeTask, setActiveTask] = useState<Task | null>(null)
@@ -215,26 +164,43 @@ export function KanbanBoard({ projectId }: KanbanBoardProps) {
         </Button>
       </div>
 
-      <DndContext
-        sensors={sensors}
-        collisionDetection={closestCorners}
-        onDragStart={handleDragStart}
-        onDragEnd={handleDragEnd}
-      >
-        <div className="flex gap-4 overflow-x-auto pb-4">
-          {COLUMNS.map((column) => (
-            <KanbanColumn
-              key={column.id}
-              column={column}
-              tasks={tasksByColumn[column.id] ?? []}
-              onTaskClick={handleTaskClick}
-            />
-          ))}
+      {tasks.length === 0 ? (
+        <div className="flex flex-col items-center justify-center rounded-lg border border-dashed py-16 text-center">
+          <Plus className="h-10 w-10 text-muted-foreground mb-3" />
+          <h3 className="text-lg font-semibold mb-1">No tasks yet</h3>
+          <p className="text-sm text-muted-foreground mb-1 max-w-md">
+            Break down your remediation work into tasks and track them across the Kanban board.
+          </p>
+          <p className="text-sm text-muted-foreground mb-4 max-w-md">
+            Link each task to a CIS safeguard and assign it to a team member to get started.
+          </p>
+          <Button className="gap-2">
+            <Plus className="h-4 w-4" />
+            Add First Task
+          </Button>
         </div>
-        <DragOverlay>
-          {activeTask ? <TaskCard task={activeTask} /> : null}
-        </DragOverlay>
-      </DndContext>
+      ) : (
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCorners}
+          onDragStart={handleDragStart}
+          onDragEnd={handleDragEnd}
+        >
+          <div className="flex gap-4 overflow-x-auto pb-4">
+            {COLUMNS.map((column) => (
+              <KanbanColumn
+                key={column.id}
+                column={column}
+                tasks={tasksByColumn[column.id] ?? []}
+                onTaskClick={handleTaskClick}
+              />
+            ))}
+          </div>
+          <DragOverlay>
+            {activeTask ? <TaskCard task={activeTask} /> : null}
+          </DragOverlay>
+        </DndContext>
+      )}
 
       <TaskDetail
         task={selectedTask}
