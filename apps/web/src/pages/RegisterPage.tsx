@@ -5,6 +5,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
+import { authApi } from '@/lib/api'
+import { useAuthStore } from '@/stores/auth'
 
 export default function RegisterPage() {
   const navigate = useNavigate()
@@ -21,11 +23,18 @@ export default function RegisterPage() {
     setError(null)
     setIsLoading(true)
     try {
-      // Registration API call would go here
-      await new Promise((resolve) => setTimeout(resolve, 1000))
+      const { token, user } = await authApi.register({
+        email,
+        password,
+        name: `${firstName} ${lastName}`.trim(),
+        organisationName: companyName,
+      })
+      localStorage.setItem('cisforge_token', token)
+      useAuthStore.setState({ user, token, isAuthenticated: true, isLoading: false })
       navigate('/onboarding')
-    } catch {
-      setError('Registration failed. Please try again.')
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Registration failed. Please try again.'
+      setError(message)
     } finally {
       setIsLoading(false)
     }

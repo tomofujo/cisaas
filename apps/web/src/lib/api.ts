@@ -73,6 +73,12 @@ async function request<T>(
 // ============================================================
 
 export const authApi = {
+  register: (data: { email: string; password: string; name: string; organisationName: string }) =>
+    request<{ token: string; user: User; organisation: Organisation }>('/auth/register', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+
   login: (email: string, password: string) =>
     request<{ token: string; user: User }>('/auth/login', {
       method: 'POST',
